@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>청주중학교 급식알리미 - 나이스 NEIS 맞춤 식단 및 알레르기 필터</title>
+  <meta name="description" content="청주중학교 전용 급식 알리미. 나이스(NEIS) Open API 연동 및 19가지 표준 알레르기 성분 맞춤 감지/강조/숨김 기능 제공.">
+  
+  <!-- Google Fonts & Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="school-badge">🏫</div>
+        <div class="brand-titles">
+          <h1>
+            청주중학교 급식알리미
+            <span class="school-tag">충북 청주</span>
+          </h1>
+          <p>나이스(NEIS) 연동 & 맞춤 알레르기 안심 필터</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="api-status-pill demo" id="apiStatusPill" title="클릭하여 API 키 설정">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">데모 모드 (키 입력)</span>
+        </div>
+        
+        <button class="icon-btn" id="openSettingsBtn" title="API 및 설정">
+          ⚙️
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="다크/라이트 테마 전환">
+          ☀️
+        </button>
+      </div>
+    </header>
+
+    <!-- Date Navigation Section -->
+    <section class="nav-section">
+      <div class="date-controls">
+        <div class="current-date-display">
+          <span class="current-date-text" id="currentDateText">2026년 7월 28일 (화)</span>
+          <span class="day-badge weekday" id="dayBadge">평일</span>
+        </div>
+
+        <div class="date-nav-btns">
+          <button class="btn-nav" id="prevDayBtn">◀ 이전날</button>
+          <button class="btn-nav" id="todayBtn">오늘</button>
+          <button class="btn-nav" id="nextDayBtn">다음날 ▶</button>
+          
+          <div class="date-picker-wrapper">
+            <input type="date" id="datePicker">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Allergy Filter Section -->
+    <section class="allergy-section">
+      <div class="allergy-header">
+        <div class="allergy-title">
+          <span>🛡️ 내 맞춤 알레르기 필터</span>
+          <span class="active-count-badge" id="activeAllergyCount">0개 선택됨</span>
+        </div>
+
+        <div class="allergy-mode-toggle">
+          <button class="mode-btn active" id="modeHighlightBtn" title="식단 카드에 경고 배지 표시">
+            ⚠️ 강조 모드
+          </button>
+          <button class="mode-btn" id="modeHideBtn" title="알레르기 포함 식단 블러 처리">
+            🚫 숨김 모드
+          </button>
+        </div>
+      </div>
+
+      <!-- 19 standard allergy chips -->
+      <div class="allergy-grid" id="allergyGrid">
+        <!-- Dynamically rendered via app.js -->
+      </div>
+
+      <div class="allergy-chip-controls">
+        <button class="btn-chip-action" id="selectAllergiesBtn">전체 선택</button>
+        <span>•</span>
+        <button class="btn-chip-action" id="clearAllergiesBtn">선택 해제</button>
+      </div>
+    </section>
+
+    <!-- Main Meal Card Container -->
+    <main class="meal-content" id="mealCardContainer">
+      <!-- Dynamically populated via app.js -->
+    </main>
+
+  </div>
+
+  <!-- Settings Modal (NEIS API Key Input) -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ 나이스(NEIS) API 설정</h3>
+        <button class="close-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label for="apiKeyInput">나이스 오픈 API 인증키 (KEY)</label>
+        <input type="text" id="apiKeyInput" placeholder="예: 31a47df291... (인증키 입력)">
+        <p class="form-help">
+          🔑 나이스 대국민서비스 오픈 API portal (open.neis.go.kr)에서 발급받은 KEY를 입력하세요.<br>
+          * API 키를 입력하지 않아도 청주중학교 시뮬레이션 데모 데이터로 정상 작동합니다.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label>대상 학교 정보</label>
+        <input type="text" value="청주중학교 (교육청: M10 / 학교코드: 8000047)" disabled style="opacity: 0.7;">
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+        <button class="btn-secondary" id="testApiBtn">⚡ 연동 테스트</button>
+        <button class="btn-primary" id="saveSettingsBtn">💾 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nutrition & Origin Modal -->
+  <div class="modal-overlay" id="nutritionModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📊 원산지 및 영양성분 정보</h3>
+        <button class="close-btn" id="closeNutritionBtn">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label>🌾 식재료 원산지 정보 (ORGP_INFO)</label>
+        <div id="originInfoText" style="padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; font-size: 13px; line-height: 1.5;"></div>
+      </div>
+
+      <div class="form-group">
+        <label>🧪 영양 성분 정보 (NUTR_INFO)</label>
+        <div id="nutrInfoText" style="padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; font-size: 13px; line-height: 1.5;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">메시지</div>
+
+  <!-- Application Logic -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
